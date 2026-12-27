@@ -1,0 +1,7 @@
+[Unit]
+Description=Snapshot market-intelligence-bot containers for the RAIM dashboard
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/market-intelligence-bot/deploy/docker-stats.sh /opt/market-intelligence-bot

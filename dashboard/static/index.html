@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RAIM · Overview</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0e13; --panel:#12161d; --line:#1f2630; --text:#d8dee9; --muted:#7a8595;
+          --ok:#3ddc97; --warn:#f5b942; --bad:#ff6b6b; --info:#6cb6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .num, td.mono, .mono { font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(11,14,19,.92); backdrop-filter: blur(6px); z-index:2; }
+  header h1 { margin:0; font-size:15px; letter-spacing:.08em; font-weight:600; }
+  header h1 span { color:var(--ok); }
+  header .sp { flex:1; }
+  header .meta { color:var(--muted); font-size:12px; }
+  header button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; font-size:12px; }
+  header button:hover { color:var(--text); border-color:var(--muted); }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:600; border:1px solid currentColor; }
+  .pill::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); } .info { color:var(--info); }
+  main { padding:20px 22px 40px; max-width:1400px; margin:0 auto; }
+  h2 { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:26px 0 10px; font-weight:600; }
+  .grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-height:96px; }
+  .card .k { font-size:12px; color:var(--muted); }
+  .card .v { font-size:22px; margin-top:4px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .s { font-size:12px; color:var(--muted); margin-top:4px; }
+  #hostCards { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .charts { display:grid; gap:12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .chart { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; }
+  .chart .hd { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .chart .hd b { color:var(--text); font-weight:600; }
+  .chart svg { display:block; width:100%; height:70px; margin-top:8px; }
+  .chart .ax { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:4px; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:7px 12px; border-bottom:1px solid var(--line); font-size:12.5px; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  tr:last-child td { border-bottom:0; }
+  td.det { color:var(--muted); word-break:break-word; }
+  .lvl { font-size:11px; font-weight:600; text-transform:uppercase; }
+  .ctr { display:grid; gap:12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .ctr .card dl { display:grid; grid-template-columns:auto 1fr; gap:3px 14px; margin:10px 0 0; font-size:12.5px; }
+  .ctr dt { color:var(--muted); } .ctr dd { margin:0; }
+  .banner { margin-top:16px; padding:10px 14px; border-radius:8px; border:1px solid var(--bad); color:var(--bad); display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>RAIM</span> · market intelligence bot</h1>
+  <span id="state" class="pill muted">loading</span>
+  <span class="sp"></span>
+  <span class="meta" id="updated"></span>
+  <form method="post" action="/logout"><button type="submit">Sign out</button></form>
+</header>
+<main>
+  <div class="banner" id="banner"></div>
+
+  <h2>Bot</h2>
+  <div class="grid" id="botCards"></div>
+
+  <h2>Last 24 hours</h2>
+  <div class="charts" id="charts"></div>
+
+  <h2>Containers</h2>
+  <div class="ctr" id="containers"></div>
+
+  <h2>Host</h2>
+  <div class="grid" id="hostCards"></div>
+
+  <h2>Recent events</h2>
+  <table>
+    <thead><tr><th style="width:150px">Time (WIB)</th><th style="width:80px">Level</th><th style="width:220px">Event</th><th>Details</th></tr></thead>
+    <tbody id="events"></tbody>
+  </table>
+</main>
+<script>
+const TZ = "Asia/Jakarta";
+const fmtTime = (t, withDate) => t == null ? "—" : new Intl.DateTimeFormat("en-GB", {
+  timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+  ...(withDate ? { day: "2-digit", month: "short" } : {}) }).format(new Date(t * 1000));
+const fmtNum = (n, d = 0) => n == null || Number.isNaN(n) ? "—" : Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const fmtBytes = b => { if (b == null) return "—"; const u = ["B","KB","MB","GB","TB"]; let i = 0; while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; } return b.toFixed(i ? 1 : 0) + " " + u[i]; };
+const fmtDur = s => { if (s == null) return "—"; s = Math.max(0, Math.floor(s)); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m ? m + "m " + (s % 60) + "s" : s + "s"; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function card(k, v, s, cls) {
+  const c = el("div", "card");
+  c.append(el("div", "k", k));
+  const vv = el("div", "v num" + (cls ? " " + cls : ""), v); c.append(vv);
+  if (s) c.append(el("div", "s", s));
+  return c;
+}
+
+function spark(points, key, color, opts = {}) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 300 70"); svg.setAttribute("preserveAspectRatio", "none");
+  const vals = points.map(p => p[key]).filter(v => v != null);
+  if (vals.length < 2) { const t = document.createElementNS(ns, "text"); t.setAttribute("x", 4); t.setAttribute("y", 40); t.setAttribute("fill", "#7a8595"); t.setAttribute("font-size", "11"); t.textContent = "collecting data…"; svg.append(t); return svg; }
+  const t0 = points[0].t, t1 = points[points.length - 1].t || t0 + 1;
+  const max = opts.max ?? (Math.max(...vals) * 1.1 || 1), min = opts.min ?? 0;
+  const x = t => (t - t0) / Math.max(1, t1 - t0) * 300, y = v => 66 - (v - min) / Math.max(1e-9, max - min) * 62;
+  const pts = points.filter(p => p[key] != null).map(p => x(p.t).toFixed(1) + "," + y(p[key]).toFixed(1));
+  const area = document.createElementNS(ns, "polygon");
+  area.setAttribute("points", "0,70 " + pts.join(" ") + " 300,70"); area.setAttribute("fill", color); area.setAttribute("opacity", ".12");
+  const line = document.createElementNS(ns, "polyline");
+  line.setAttribute("points", pts.join(" ")); line.setAttribute("fill", "none"); line.setAttribute("stroke", color);
+  line.setAttribute("stroke-width", "1.5"); line.setAttribute("vector-effect", "non-scaling-stroke");
+  svg.append(area, line);
+  return svg;
+}
+
+function chart(title, value, points, key, color, opts) {
+  const c = el("div", "chart");
+  const hd = el("div", "hd"); hd.append(el("span", null, title)); const b = el("b", "num", value); hd.append(b); c.append(hd);
+  c.append(spark(points, key, color, opts));
+  const ax = el("div", "ax num");
+  ax.append(el("span", null, points.length ? fmtTime(points[0].t, true) : ""), el("span", null, points.length ? fmtTime(points[points.length - 1].t) : ""));
+  c.append(ax);
+  return c;
+}
+
+const STATE = { ok: ["running", "ok"], degraded: ["degraded", "warn"], stale: ["stale", "bad"], stopped: ["stopped", "bad"], unknown: ["no data", "muted"] };
+
+function render(d) {
+  const bot = d.bot || {};
+  const [label, cls] = STATE[bot.state] || ["unknown", "muted"];
+  const st = document.getElementById("state"); st.textContent = label; st.className = "pill " + cls;
+  document.getElementById("updated").textContent = "updated " + fmtTime(d.generated_at) + " WIB";
+
+  const banner = document.getElementById("banner");
+  const msgs = [];
+  if (bot.state === "stale") msgs.push("No status line for " + fmtDur(bot.last_status_age_s) + " — the bot may be hung or stopped.");
+  if (bot.state === "stopped") msgs.push("The bot logged a clean shutdown.");
+  if (d.docker && d.docker.age_s > 180) msgs.push("Container stats are " + fmtDur(d.docker.age_s) + " old (raim-stats.timer on the host).");
+  banner.style.display = msgs.length ? "block" : "none"; banner.textContent = msgs.join(" ");
+
+  const cov = bot.coverage_1h;
+  const covCls = !cov || cov.pct == null ? "" : cov.pct >= 98 ? "ok" : cov.pct >= 90 ? "warn" : "bad";
+  const cc = bot.closed_candles || {};
+  const rest = bot.rest || {};
+  const bc = document.getElementById("botCards"); bc.replaceChildren(
+    card("Uptime", fmtDur(bot.uptime_s), "started " + fmtTime(bot.started_at, true) + " WIB"),
+    card("Last status", bot.last_status_age_s == null ? "—" : fmtDur(bot.last_status_age_s) + " ago", "logged every 60 s", bot.last_status_age_s > 180 ? "bad" : ""),
+    card("Symbols", fmtNum(bot.symbols), "USDT perpetuals in universe"),
+    card("WebSocket", fmtNum(bot.ws_connected) + " conn", bot.ws_healthy ? "all streams healthy" : "unhealthy", bot.ws_healthy ? "ok" : "bad"),
+    card("3m coverage (1h)", cov && cov.pct != null ? "≈" + fmtNum(cov.pct, 1) + "%" : "—", cov ? fmtNum(cov.received) + " / ≈" + fmtNum(cov.expected) + " candles" : "needs 2+ status lines", covCls),
+    card("Candles since start", fmtNum(cc["3m"]) + " · " + fmtNum(cc["15m"]), "3m · 15m closed"),
+    card("Reconnects · invalid", fmtNum(bot.ws_reconnects) + " · " + fmtNum(bot.invalid_data), "since start", (bot.ws_reconnects || bot.invalid_data) ? "warn" : ""),
+    card("Warnings · errors (24h)", fmtNum((bot.counts_24h || {}).warning) + " · " + fmtNum((bot.counts_24h || {}).error), "from logs/app.log", (bot.counts_24h || {}).error ? "bad" : (bot.counts_24h || {}).warning ? "warn" : ""),
+    card("REST weight", fmtNum(rest.used_this_minute) + " / " + fmtNum(rest.budget_per_minute), rest.block_reason ? "blocked: " + rest.block_reason : "used this minute (budget)", rest.blocked_for_s ? "bad" : ""),
+  );
+
+  const h = d.history || [], dh = (d.docker && d.docker.history) || [];
+  // Candles of 3m boundary B are counted by the status line logged in (B, B+60], so bucket by floor(t/180).
+  const buckets = new Map();
+  for (const p of h) { const k = Math.floor(p.t / 180); const b = buckets.get(k) || { t: k * 180, v: 0 }; b.v += p.c3m; buckets.set(k, b); }
+  const perBoundary = [...buckets.values()].slice(1);  // the first bucket may be partial
+  const lastCpu = dh.length ? dh[dh.length - 1].cpu : null, lastMem = dh.length ? dh[dh.length - 1].mem : null;
+  document.getElementById("charts").replaceChildren(
+    chart("3m candles per boundary", fmtNum(perBoundary.length ? perBoundary[perBoundary.length - 1].v : null), perBoundary, "v", "#3ddc97", { min: 0 }),
+    chart("Symbols", fmtNum(bot.symbols), h, "symbols", "#6cb6ff", { min: 0 }),
+    chart("WebSocket connections", fmtNum(bot.ws_connected), h, "ws", "#c792ea", { min: 0 }),
+    chart("Bot CPU", lastCpu == null ? "—" : fmtNum(lastCpu, 1) + "%", dh, "cpu", "#f5b942", { min: 0 }),
+    chart("Bot memory", fmtBytes(lastMem), dh, "mem", "#ff9e64", { min: 0 }),
+  );
+
+  const ctr = document.getElementById("containers"); ctr.replaceChildren();
+  const cs = (d.docker && d.docker.containers) || {};
+  if (!Object.keys(cs).length) ctr.append(card("Containers", "—", "no snapshot yet (runtime/docker.json)"));
+  for (const [name, c] of Object.entries(cs)) {
+    const box = el("div", "card");
+    const top = el("div", "k"); top.textContent = name; box.append(top);
+    const healthCls = c.health === "healthy" || (c.running && !c.health) ? "ok" : c.health === "starting" ? "warn" : "bad";
+    box.append(el("div", "v " + healthCls, (c.status || "missing") + (c.health ? " · " + c.health : "")));
+    const dl = el("dl");
+    const row = (k, v) => { dl.append(el("dt", null, k), el("dd", "num", v)); };
+    row("Up since", c.started_at ? fmtTime(c.started_at, true) + " WIB (" + fmtDur(d.generated_at - c.started_at) + ")" : "—");
+    row("Restarts", fmtNum(c.restart_count) + (c.oom_killed ? " · OOM killed" : ""));
+    row("CPU · memory", (c.cpu_pct == null ? "—" : fmtNum(c.cpu_pct, 1) + "%") + " · " + fmtBytes(c.mem_bytes));
+    row("Network I/O", c.net_io || "—");
+    row("Image", c.image || "—");
+    box.append(dl); ctr.append(box);
+  }
+
+  const ho = d.host || {};
+  const memUsed = ho.mem_total && ho.mem_available != null ? ho.mem_total - ho.mem_available : null;
+  const diskUsed = ho.disk_total && ho.disk_free != null ? ho.disk_total - ho.disk_free : null;
+  document.getElementById("hostCards").replaceChildren(
+    card("Load (1 · 5 · 15 min)", ho.load ? ho.load.map(v => v.toFixed(2)).join(" ") : "—", fmtNum(ho.cpus) + " vCPU"),
+    card("Memory", fmtBytes(memUsed) + " / " + fmtBytes(ho.mem_total), memUsed != null ? fmtNum(100 * memUsed / ho.mem_total, 0) + "% used" : ""),
+    card("Disk", fmtBytes(diskUsed) + " / " + fmtBytes(ho.disk_total), diskUsed != null ? fmtNum(100 * diskUsed / ho.disk_total, 0) + "% used" : ""),
+  );
+
+  const tb = document.getElementById("events"); tb.replaceChildren();
+  const levelCls = { error: "bad", critical: "bad", warning: "warn", info: "info" };
+  for (const e of d.events || []) {
+    const tr = el("tr");
+    tr.append(el("td", "mono", fmtTime(e.t, true)), el("td", "lvl " + (levelCls[e.level] || "muted"), e.level), el("td", "mono", e.event));
+    const det = Object.entries(e.details || {}).map(([k, v]) => k + "=" + (typeof v === "object" ? JSON.stringify(v) : v)).join("  ");
+    tr.append(el("td", "det mono", det.length > 400 ? det.slice(0, 400) + "…" : det));
+    tb.append(tr);
+  }
+  if (!(d.events || []).length) { const tr = el("tr"); const td = el("td", "muted", "No events yet."); td.colSpan = 4; tr.append(td); tb.append(tr); }
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/api/overview", { cache: "no-store" });
+    if (r.status === 401) { location.href = "/login"; return; }
+    render(await r.json());
+  } catch (err) {
+    const b = document.getElementById("banner"); b.style.display = "block"; b.textContent = "Dashboard unreachable: " + err;
+  }
+}
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

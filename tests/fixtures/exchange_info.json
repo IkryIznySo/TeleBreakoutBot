@@ -1,0 +1,43 @@
+{
+  "timezone": "UTC",
+  "serverTime": 1765929600000,
+  "rateLimits": [
+    {"rateLimitType": "REQUEST_WEIGHT", "interval": "MINUTE", "intervalNum": 1, "limit": 2400}
+  ],
+  "symbols": [
+    {"symbol": "BTCUSDT", "pair": "BTCUSDT", "contractType": "PERPETUAL", "status": "TRADING",
+     "baseAsset": "BTC", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "COIN",
+     "onboardDate": 1569398400000,
+     "filters": [{"filterType": "PRICE_FILTER", "tickSize": "0.10"}]},
+    {"symbol": "ETHUSDT", "pair": "ETHUSDT", "contractType": "PERPETUAL", "status": "TRADING",
+     "baseAsset": "ETH", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "COIN",
+     "onboardDate": 1569398400000,
+     "filters": [{"filterType": "PRICE_FILTER", "tickSize": "0.01"}]},
+    {"symbol": "1000PEPEUSDT", "pair": "1000PEPEUSDT", "contractType": "PERPETUAL", "status": "TRADING",
+     "baseAsset": "1000PEPE", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "COIN",
+     "onboardDate": 1683000000000,
+     "filters": [{"filterType": "PRICE_FILTER", "tickSize": "0.0000001"}]},
+    {"symbol": "BTCDOMUSDT", "pair": "BTCDOMUSDT", "contractType": "PERPETUAL", "status": "TRADING",
+     "baseAsset": "BTCDOM", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "INDEX",
+     "onboardDate": 1622000000000, "filters": []},
+    {"symbol": "XAUUSDT", "pair": "XAUUSDT", "contractType": "TRADIFI_PERPETUAL", "status": "TRADING",
+     "baseAsset": "XAU", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "COMMODITY",
+     "onboardDate": 1760000000000, "filters": []},
+    {"symbol": "TSLAUSDT", "pair": "TSLAUSDT", "contractType": "TRADIFI_PERPETUAL", "status": "TRADING",
+     "baseAsset": "TSLA", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "EQUITY",
+     "onboardDate": 1760000000000, "filters": []},
+    {"symbol": "BTCUSDT_261225", "pair": "BTCUSDT", "contractType": "CURRENT_QUARTER", "status": "TRADING",
+     "baseAsset": "BTC", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "COIN",
+     "onboardDate": 1750000000000, "filters": []},
+    {"symbol": "BTCUSDC", "pair": "BTCUSDC", "contractType": "PERPETUAL", "status": "TRADING",
+     "baseAsset": "BTC", "quoteAsset": "USDC", "marginAsset": "USDC", "underlyingType": "COIN",
+     "onboardDate": 1700000000000, "filters": []},
+    {"symbol": "OLDUSDT", "pair": "OLDUSDT", "contractType": "PERPETUAL", "status": "SETTLING",
+     "baseAsset": "OLD", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "COIN",
+     "onboardDate": 1600000000000, "filters": []},
+    {"symbol": "WEIRDUSDT", "pair": "WEIRDUSDT", "contractType": "PERPETUAL", "status": "TRADING",
+     "baseAsset": "WEIRD", "quoteAsset": "USDT", "marginAsset": "USDT", "underlyingType": "SOMETHING_NEW",
+     "onboardDate": 1600000000000, "filters": []},
+    {"pair": "BROKEN", "contractType": "PERPETUAL"}
+  ]
+}
